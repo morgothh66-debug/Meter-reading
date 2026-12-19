@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meter Reading Separator</title>
+  <style>
+    :root {
+      --bg: #090b0f;
+      --panel: #0f131a;
+      --panel-2: #161b24;
+      --border: #252e3d;
+      --text: #eef2f7;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(9, 11, 15, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 16px;
+    }
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .date-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .date-box input[type="date"] {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .sub-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(37, 46, 61, 0.65);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .status-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 500;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    .dot.unsaved { background: var(--amber); }
+    .dot.saving { background: var(--accent); }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    button {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.12); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.success { background: var(--green); border-color: var(--green); color: #fff; }
+    button.danger:hover { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+      display: grid;
+      gap: 16px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .kpi-val {
+      font-size: 28px;
+      font-weight: 800;
+      color: #34d399;
+      font-variant-numeric: tabular-nums;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 10px 14px;
+      background: var(--panel-2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .title-input {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 4px 8px;
+      width: 260px;
+      max-width: 100%;
+    }
+    .title-input:focus {
+      outline: none;
+      background: var(--bg);
+      border-color: var(--accent);
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(37, 46, 61, 0.65);
+      white-space: nowrap;
+    }
+    th {
+      background: rgba(22, 27, 36, 0.85);
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      text-align: left;
+    }
+    td.num, th.num { text-align: right; }
+    .cell-input {
+      width: 92px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 13px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .cell-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .delta {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--green);
+    }
+    .delta.neg { color: var(--red); }
+    .delta.neutral { color: var(--muted); }
+    tfoot td {
+      background: rgba(22, 27, 36, 0.9);
+      font-weight: 700;
+      border-bottom: none;
+    }
+    .foot-total {
+      text-align: right;
+      font-size: 14px;
+      color: #34d399;
+      font-variant-numeric: tabular-nums;
+    }
+    .foot-total.neg { color: var(--red); }
+    .foot-total.neutral { color: var(--muted); }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--green);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 50;
+      display: none;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+    .toast.err { background: var(--red); }
+    .hint { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="top-row">
+        <h1>Meter Reading Separator</h1>
+        <label class="date-box">
+          <span>Monitoring Tanggal</span>
+          <input type="date" id="monitoringDate" value="2026-12-17" />
+        </label>
+      </div>
+      <div class="sub-row">
+        <div class="status-group">
+          <span class="badge">
+            <span class="dot" id="statusDot"></span>
+            <span id="statusText">Tersimpan di perangkat</span>
+          </span>
+          <span class="hint" id="lastSaved"></span>
+          <label class="hint" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="autoSave" checked />
+            Auto-Save
+          </label>
+        </div>
+        <div class="actions">
+          <button class="success" id="btnSave" type="button">Simpan Data</button>
+          <button id="btnExport" type="button">Export JSON</button>
+          <button id="btnImport" type="button">Import JSON</button>
+          <input type="file" id="importFile" accept="application/json" style="display:none" />
+          <button id="btnReset" type="button">Reset Contoh</button>
+          <button class="danger" id="btnClear" type="button">Kosongkan</button>
+          <button class="primary" id="btnCopy" type="button">Salin Tabel</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpi">
+      <div>
+        <div class="kpi-label">Total Crude Oil</div>
+        <div class="kpi-sub" id="kpiSub">Total dari P-1000</div>
+      </div>
+      <div class="kpi-val" id="kpiVal">0</div>
+    </section>
+
+    <div id="tablesContainer" style="display:grid;gap:16px;"></div>
+    <div class="hint" id="storageNote">Penyimpanan: localStorage instan (tersimpan otomatis per browser/perangkat).</div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      // Daftar interval waktu monitoring (00.00 - 24.00)
+      const TIMES = [
+        '00.00','02.00','04.00','06.00','08.00','10.00',
+        '12.00','14.00','16.00','18.00','20.00','22.00','24.00'
+      ];
+      const SEP_COLS = ['psi', 'temp', 'diff', 'oilMeter', 'waterMeter'];
+      const STORAGE_KEY = 'meter_reading_separator_state_v1';
+      const AUTOSAVE_KEY = 'meter_reading_separator_autosave_v1';
+
+      // Data contoh laporan 17/12/2026
+      const SAMPLE_SEP = {
+        v1020: [
+          [32,148,0,2149,8651],[30,146,0,2261,8886],[30,146,0,2415,9143],
+          [30,144,1,2536,9379],[30,142,0,2654,9613],[30,146,0,2776,9855],
+          [30,146,0,2885,10112],[30,144,0,3028,10358],[32,142,0,3151,10595]
+        ],
+        v1010: [
+          [55,154,24,5708,1292],[55,150,21,5714,1428],[55,148,17,5525,1555],
+          [55,152,18,5532,1697],[55,152,19,5541,1834],[55,146,26,5551,1949],
+          [55,150,15,5567,2103],[55,148,21,5580,2253]
+        ],
+        v1000: [
+          [30,150,2,130,8520],[30,150,2,151,8724],[30,150,2,171,8922],
+          [30,150,2,194,9116],[30,150,2,215,9323],[30,150,2,235,9516],
+          [30,150,2,250,9730],[30,152,2,272,9932],[30,152,2,291,10131]
+        ]
+      };
+      const SAMPLE_P1000 = [264, 427, 619, 765, 929, 1085, 1236, 1429, 1597];
+
+      function makeEmptyRows(cols) {
+        return TIMES.map(() => {
+          const obj = {};
+          cols.forEach((c) => { obj[c] = ''; });
+          return obj;
+        });
+      }
+
+      function makeSampleState() {
+        const sep = {};
+        ['v1020', 'v1010', 'v1000'].forEach((id) => {
+          const rows = makeEmptyRows(SEP_COLS);
+          SAMPLE_SEP[id].forEach((arr, idx) => {
+            if (!rows[idx]) return;
+            SEP_COLS.forEach((c, ci) => { rows[idx][c] = String(arr[ci]); });
+          });
+          sep[id] = rows;
+        });
+        const p1000 = TIMES.map((_, idx) => ({
+          crudePdm1: idx < SAMPLE_P1000.length ? String(SAMPLE_P1000[idx]) : ''
+        }));
+        return {
+          date: '2026-12-17',
+          titles: {
+            v1020: 'Separator V-1020',
+            v1010: 'Separator V-1010',
+            v1000: 'Separator V-1000',
+            p1000: 'P-1000'
+          },
+          sep,
+          p1000
+        };
+      }
+
+      function makeEmptyState(dateStr) {
+        return {
+          date: dateStr || '2026-12-17',
+          titles: {
+            v1020: 'Separator V-1020',
+            v1010: 'Separator V-1010',
+            v1000: 'Separator V-1000',
+            p1000: 'P-1000'
+          },
+          sep: {
+            v1020: makeEmptyRows(SEP_COLS),
+            v1010: makeEmptyRows(SEP_COLS),
+            v1000: makeEmptyRows(SEP_COLS)
+          },
+          p1000: makeEmptyRows(['crudePdm1'])
+        };
+      }
+
+      let state = makeSampleState();
+      let saveTimer = null;
+      let toastTimer = null;
+      const refs = {
+        sepDeltas: { v1020: [], v1010: [], v1000: [] },
+        sepTotals: {},
+        p1000Deltas: [],
+        p1000Total: null
+      };
+
+      function fmt(n) {
+        return new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(n);
+      }
+      function fmtSigned(n) {
+        if (n > 0) return '+' + fmt(n);
+        if (n < 0) return fmt(n);
+        return '0';
+      }
+      function toast(msg, isErr) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.className = 'toast' + (isErr ? ' err' : '');
+        el.style.display = 'block';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+      }
+      function setStatus(kind, iso) {
+        const dot = document.getElementById('statusDot');
+        const txt = document.getElementById('statusText');
+        const last = document.getElementById('lastSaved');
+        dot.className = 'dot' + (kind === 'unsaved' ? ' unsaved' : kind === 'saving' ? ' saving' : '');
+        txt.textContent = kind === 'unsaved' ? 'Ada perubahan belum disimpan'
+          : kind === 'saving' ? 'Menyimpan...'
+          : 'Tersimpan di perangkat';
+        if (iso) {
+          try {
+            const d = new Date(iso);
+            last.textContent = 'Terakhir disimpan: ' + d.toLocaleTimeString('id-ID');
+          } catch (_) {}
+        }
+      }
+
+      function saveNow(showToast) {
+        setStatus('saving');
+        const now = new Date().toISOString();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({ state, updatedAt: now }));
+          setStatus('saved', now);
+          if (showToast) toast('Data tersimpan di perangkat');
+        } catch (_) {
+          setStatus('unsaved');
+          if (showToast) toast('Gagal menyimpan ke localStorage', true);
+        }
+      }
+      function scheduleSave() {
+        setStatus('unsaved');
+        if (!document.getElementById('autoSave').checked) return;
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => saveNow(false), 500);
+      }
+
+      function computeSeries(rows, field) {
+        let prev = null;
+        let total = 0;
+        const deltas = rows.map((r) => {
+          const raw = r[field];
+          if (raw === '' || raw === null || raw === undefined) {
+            return { text: '-', cls: 'neutral', val: 0 };
+          }
+          const num = parseFloat(raw);
+          if (Number.isNaN(num)) return { text: '-', cls: 'neutral', val: 0 };
+          if (prev === null) {
+            prev = num;
+            return { text: '-', cls: 'neutral', val: 0 };
+          }
+          const diff = Math.round((num - prev) * 100) / 100;
+          prev = num;
+          total = Math.round((total + diff) * 100) / 100;
+          return {
+            text: fmtSigned(diff),
+            cls: diff > 0 ? '' : diff < 0 ? 'neg' : 'neutral',
+            val: diff
+          };
+        });
+        return { deltas, total };
+      }
+
+      function applyTotalStyle(el, total) {
+        if (!el) return;
+        el.textContent = fmtSigned(total);
+        el.className = 'foot-total' + (total > 0 ? '' : total < 0 ? ' neg' : ' neutral');
+      }
+
+      function recalcAll() {
+        ['v1020', 'v1010', 'v1000'].forEach((id) => {
+          const res = computeSeries(state.sep[id], 'oilMeter');
+          refs.sepDeltas[id].forEach((el, i) => {
+            const d = res.deltas[i];
+            el.textContent = d.text;
+            el.className = 'delta' + (d.cls ? ' ' + d.cls : '');
+          });
+          applyTotalStyle(refs.sepTotals[id], res.total);
+        });
+
+        const pRes = computeSeries(state.p1000, 'crudePdm1');
+        refs.p1000Deltas.forEach((el, i) => {
+          const d = pRes.deltas[i];
+          el.textContent = d.text;
+          el.className = 'delta' + (d.cls ? ' ' + d.cls : '');
+        });
+        applyTotalStyle(refs.p1000Total, pRes.total);
+
+        document.getElementById('kpiVal').textContent = fmtSigned(pRes.total);
+        document.getElementById('kpiSub').textContent = 'Total dari ' + (state.titles.p1000 || 'P-1000');
+      }
+
+      function buildCard(id, isP1000) {
+        const card = document.createElement('section');
+        card.className = 'card';
+
+        const head = document.createElement('div');
+        head.className = 'card-head';
+        const titleInp = document.createElement('input');
+        titleInp.className = 'title-input';
+        titleInp.value = state.titles[id] || '';
+        titleInp.addEventListener('input', (e) => {
+          state.titles[id] = e.target.value;
+          if (isP1000) {
+            document.getElementById('kpiSub').textContent = 'Total dari ' + (state.titles.p1000 || 'P-1000');
+          }
+          scheduleSave();
+        });
+        head.appendChild(titleInp);
+        card.appendChild(head);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'table-wrap';
+        const tbl = document.createElement('table');
+
+        const thead = document.createElement('thead');
+        const htr = document.createElement('tr');
+        const headers = isP1000
+          ? ['Jam', 'Crude PDM 1', 'Hasil Pengurangan']
+          : ['Jam', 'Psi', 'Temp', 'Diff', 'Oil Meter', 'Water Meter', 'Hasil Pengurangan'];
+        headers.forEach((h, i) => {
+          const th = document.createElement('th');
+          th.textContent = h;
+          if (i > 0) th.className = 'num';
+          htr.appendChild(th);
+        });
+        thead.appendChild(htr);
+        tbl.appendChild(thead);
+
+        const tbody = document.createElement('tbody');
+        const fields = isP1000 ? ['crudePdm1'] : SEP_COLS;
+        const rows = isP1000 ? state.p1000 : state.sep[id];
+        if (!isP1000) refs.sepDeltas[id] = [];
+        else refs.p1000Deltas = [];
+
+        TIMES.forEach((t, idx) => {
+          const tr = document.createElement('tr');
+          const tdTime = document.createElement('td');
+          tdTime.textContent = t;
+          tr.appendChild(tdTime);
+
+          fields.forEach((f) => {
+            const td = document.createElement('td');
+            td.className = 'num';
+            const inp = document.createElement('input');
+            inp.type = 'number';
+            inp.step = 'any';
+            inp.className = 'cell-input';
+            inp.value = rows[idx][f] ?? '';
+            inp.addEventListener('input', (e) => {
+              rows[idx][f] = e.target.value;
+              recalcAll();
+              scheduleSave();
+            });
+            td.appendChild(inp);
+            tr.appendChild(td);
+          });
+
+          const tdDelta = document.createElement('td');
+          tdDelta.className = 'num';
+          const span = document.createElement('span');
+          span.className = 'delta neutral';
+          span.textContent = '-';
+          tdDelta.appendChild(span);
+          tr.appendChild(tdDelta);
+
+          if (isP1000) refs.p1000Deltas.push(span);
+          else refs.sepDeltas[id].push(span);
+
+          tbody.appendChild(tr);
+        });
+        tbl.appendChild(tbody);
+
+        const tfoot = document.createElement('tfoot');
+        const ftr = document.createElement('tr');
+        const tdLbl = document.createElement('td');
+        tdLbl.colSpan = isP1000 ? 2 : 6;
+        tdLbl.style.textAlign = 'right';
+        tdLbl.textContent = 'Total Crude Oil';
+        const tdVal = document.createElement('td');
+        tdVal.className = 'foot-total neutral';
+        tdVal.textContent = '0';
+        if (isP1000) refs.p1000Total = tdVal;
+        else refs.sepTotals[id] = tdVal;
+        ftr.appendChild(tdLbl);
+        ftr.appendChild(tdVal);
+        tfoot.appendChild(ftr);
+        tbl.appendChild(tfoot);
+
+        wrap.appendChild(tbl);
+        card.appendChild(wrap);
+        return card;
+      }
+
+      function renderAll() {
+        document.getElementById('monitoringDate').value = state.date || '2026-12-17';
+        const container = document.getElementById('tablesContainer');
+        container.innerHTML = '';
+        container.appendChild(buildCard('v1020', false));
+        container.appendChild(buildCard('v1010', false));
+        container.appendChild(buildCard('v1000', false));
+        container.appendChild(buildCard('p1000', true));
+        recalcAll();
+      }
+
+      function loadInitial() {
+        try {
+          const auto = localStorage.getItem(AUTOSAVE_KEY);
+          if (auto !== null) document.getElementById('autoSave').checked = auto === 'true';
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.state && parsed.state.sep && parsed.state.p1000) {
+              state = parsed.state;
+              renderAll();
+              setStatus('saved', parsed.updatedAt);
+              return;
+            }
+          }
+        } catch (_) {}
+        state = makeSampleState();
+        renderAll();
+        setStatus('saved');
+      }
+
+      document.getElementById('monitoringDate').addEventListener('change', (e) => {
+        state.date = e.target.value || '2026-12-17';
+        scheduleSave();
+      });
+      document.getElementById('autoSave').addEventListener('change', (e) => {
+        try { localStorage.setItem(AUTOSAVE_KEY, e.target.checked ? 'true' : 'false'); } catch (_) {}
+        if (e.target.checked) saveNow(false);
+      });
+      document.getElementById('btnSave').addEventListener('click', () => saveNow(true));
+      document.getElementById('btnReset').addEventListener('click', () => {
+        state = makeSampleState();
+        renderAll();
+        saveNow(true);
+      });
+      document.getElementById('btnClear').addEventListener('click', () => {
+        state = makeEmptyState(state.date);
+        renderAll();
+        saveNow(true);
+      });
+      document.getElementById('btnExport').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `meter-reading-${state.date || 'data'}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast('Backup JSON diunduh');
+      });
+      document.getElementById('btnImport').addEventListener('click', () => {
+        document.getElementById('importFile').click();
+      });
+      document.getElementById('importFile').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            if (!parsed || !parsed.sep || !parsed.p1000) throw new Error('Format tidak valid');
+            state = parsed;
+            renderAll();
+            saveNow(true);
+          } catch (_) {
+            toast('File JSON tidak valid', true);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+      document.getElementById('btnCopy').addEventListener('click', () => {
+        const pRes = computeSeries(state.p1000, 'crudePdm1');
+        const lines = [
+          `Meter Reading Separator (${state.date})`,
+          `Total Crude Oil (Total dari P-1000): ${fmtSigned(pRes.total)}`,
+          ''
+        ];
+        ['v1020', 'v1010', 'v1000'].forEach((id) => {
+          const res = computeSeries(state.sep[id], 'oilMeter');
+          lines.push(`=== ${state.titles[id]} ===`);
+          lines.push('Jam\tPsi\tTemp\tDiff\tOil Meter\tWater Meter\tHasil Pengurangan');
+          TIMES.forEach((t, i) => {
+            const r = state.sep[id][i];
+            lines.push(`${t}\t${r.psi}\t${r.temp}\t${r.diff}\t${r.oilMeter}\t${r.waterMeter}\t${res.deltas[i].text}`);
+          });
+          lines.push(`Total Crude Oil: ${fmtSigned(res.total)}\n`);
+        });
+        lines.push(`=== ${state.titles.p1000} ===`);
+        lines.push('Jam\tCrude PDM 1\tHasil Pengurangan');
+        TIMES.forEach((t, i) => {
+          lines.push(`${t}\t${state.p1000[i].crudePdm1}\t${pRes.deltas[i].text}`);
+        });
+        lines.push(`Total Crude Oil: ${fmtSigned(pRes.total)}`);
+
+        const ta = document.createElement('textarea');
+        ta.value = lines.join('\n');
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          toast('Tabel berhasil disalin');
+        } catch (_) {
+          toast('Gagal menyalin', true);
+        } finally {
+          document.body.removeChild(ta);
+        }
+      });
+
+      loadInitial();
+    })();
+  </script>
+</body>
+</html>
